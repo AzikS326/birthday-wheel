@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Wheel 16</title>
+    <style>
+        body { margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; background: radial-gradient(circle, #fff0f6 0%, #ffdeeb 100%); font-family: 'Segoe UI', sans-serif; }
+        .main-wrapper { display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        h1 { color: #c2185b; margin-bottom: 5px; text-align: center; }
+        #counter { font-size: 1.2rem; color: #ad1457; margin-bottom: 20px; font-weight: bold; }
+        .wheel-container { position: relative; width: 320px; height: 320px; border: 8px solid #fff; border-radius: 50%; box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+        #wheel { width: 100%; height: 100%; transition: transform 5s cubic-bezier(0.15, 0, 0.15, 1); }
+        .marker { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 30px solid #c2185b; z-index: 10; }
+        button { margin-top: 25px; padding: 15px 50px; font-size: 1.3rem; cursor: pointer; background: linear-gradient(45deg, #d81b60, #f06292); color: white; border: none; border-radius: 50px; box-shadow: 0 5px 15px rgba(216, 27, 96, 0.3); transition: 0.3s; }
+        button:hover { transform: scale(1.05); }
+        button:disabled { background: #ccc; cursor: not-allowed; }
+        #result { margin-top: 20px; font-size: 1.2rem; font-weight: bold; color: #880e4f; text-align: center; min-height: 60px; }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <h1>🎉 Sweet 16: Твої 3 спроби! 🎉</h1>
+        <div id="counter">Залишилось спроб: 3</div>
+        <div class="wheel-container">
+            <div class="marker"></div>
+            <canvas id="wheel" width="500" height="500"></canvas>
+        </div>
+        <button id="spinBtn">Крутити!</button>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const gifts = ["Блиск для губ", "LED-стрічка", "Power Bank", "Маска для сну", "Аромасвічка", "Сертифікат EVA", "Постер", "Чохол на телефон", "Парфумний міст", "Картина за номерами", "Планер", "Навушники", "Бокс солодощів", "Квитки в кіно", "Шкарпетки з принтом", "Сквіш", "Термочашка", "Масажер для обличчя", "Браслет", "Набір стікерів", "Бомбочка для ванни", "Блокнот", "Підставка для тел", "Дзеркало з підсвіткою", "Гумки Silk", "Ароматизатор", "Патчі", "Крем для рук", "Мило ручної роботи", "Брелок", "Книга", "Еко-сумка", "Панама", "Окуляри", "Набір пензлів", "Тіні", "Хайлайтер", "Скраб", "Олія для волосся", "Пінка", "Блискітки", "Румяна", "Спонж", "Заколка", "Хустка", "Значок", "Магнітна дошка", "Квітка", "Чай", "Какао", "Термос", "Плед", "Подушка", "Нічник", "Гірлянда", "Настільна гра", "Пазли", "Фарби", "Скетчбук", "Маркери", "Кольє", "Сережки", "Перстень", "Тату", "Чокер", "Гаманець", "Косметичка", "Сумочка", "Рюкзак", "Кружка", "Ложка", "Підставка", "Фоторамка", "Фотоальбом", "Листівки", "Тримач", "USB-світло", "Чохол на AirPods", "Антисептик", "Серветки", "Лак", "Пилочка", "Манікюр", "Фен", "Гребінець", "Стрічка", "Обруч", "Пляшка", "Килимок", "Еспандер", "Навушники-вкладиші", "Колонка", "Мишка", "Килимок для мишки", "Свічка", "Кулон", "Ланцюжок", "Шоколадка", "Горішки", "Сертифікат"];
+        
+        const canvas = document.getElementById("wheel");
+        const ctx = canvas.getContext("2d");
+        const spinBtn = document.getElementById("spinBtn");
+        const resultDiv = document.getElementById("result");
+        const counterDiv = document.getElementById("counter");
+
+        let attempts = 3;
+        let currentRotation = 0;
+        const numSegments = gifts.length;
+        const arc = 2 * Math.PI / numSegments;
+
+        function drawWheel() {
+            for (let i = 0; i < numSegments; i++) {
+                const angle = i * arc;
+                ctx.beginPath();
+                ctx.fillStyle = i % 2 === 0 ? "#ff85a2" : "#ffb3c1";
+                ctx.moveTo(250, 250);
+                ctx.arc(250, 250, 250, angle, angle + arc);
+                ctx.lineTo(250, 250);
+                ctx.fill();
+            }
+        }
+
+        function spin() {
+            if (attempts <= 0) return;
+            attempts--;
+            spinBtn.disabled = true;
+            counterDiv.innerText = `Залишилось спроб: ${attempts}`;
+            const extraSpins = Math.floor(Math.random() * 5) + 5;
+            const randomOffset = Math.random() * 360;
+            const totalRotation = extraSpins * 360 + randomOffset;
+            currentRotation += totalRotation;
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+            setTimeout(() => {
+                const actualDeg = (currentRotation % 360);
+                const winningIndex = Math.floor((360 - actualDeg + 270) % 360 / (360 / numSegments));
+                resultDiv.innerHTML += `<div>✨ Спроба ${3 - attempts}: <b>${gifts[winningIndex]}</b></div>`;
+                if (attempts > 0) spinBtn.disabled = false;
+                else { spinBtn.style.display = "none"; resultDiv.innerHTML += "<br>🥳 Вітаємо!"; }
+            }, 5000);
+        }
+        drawWheel();
+        spinBtn.addEventListener("click", spin);
+    </script>
+</body>
+</html>
